@@ -16,18 +16,20 @@ libUvula and fdm-materials are all built in the first stage. The Alpine
 [aports](https://gitlab.alpinelinux.org/alpine/aports) repository is
 used as a reference for patches, CMake flags and install layout only.
 
-**Status: builds and starts.** The image builds on Alpine 3.24.x with Cura
-5.14.0, Uranium 5.14.0, CuraEngine 5.14.0 and pyUvula 1.1.0. The build-time
-import checks pass, `CuraEngine help` reports 5.14.0, and Cura stays running in
-an offscreen Qt session without a traceback. The release tarball was also
-extracted into a clean `alpine:3.24.4` container with only the documented `apk`
-dependencies and passed the same checks.
+**Status: source build fixed for Cura 5.14.1 / Alpine 3.25.** The Dockerfile
+defaults and resolver target Cura 5.14.1 on Alpine 3.25.x. The 5.14.0 image was
+previously built and verified end-to-end (imports, `CuraEngine help` 5.14.0,
+offscreen startup, and a clean-container tarball smoke test on `alpine:3.24.4`).
+The 5.14.1 build fixes the Uranium Python 3.14 AST patch conflict; CI
+verification is pending the next workflow run.
 
-The first-run wizard also completes. Uranium's `py314-ast.patch` keeps setting
-formulas that contain string literals working on Python 3.14, which removes the
-Crash Report dialog that `SolidView.py` raised when `support_extruder_nr`
-evaluated to `None`. `pySavitar` and `pyDulcificum` are built so the 3MF Writer
-and Makerbot Writer plugins load.
+The first-run wizard also completes. Setting formulas containing string
+literals are checked at build time; Uranium 5.14.1 fixes the Python 3.14
+`ast.Constant.s` removal upstream, and `py314-ast.patch` is applied only to
+older sources that still need it. That removes the Crash Report dialog that
+`SolidView.py` raised when `support_extruder_nr` evaluated to `None`.
+`pySavitar` and `pyDulcificum` are built so the 3MF Writer and Makerbot Writer
+plugins load.
 
 ## Download
 
@@ -95,7 +97,7 @@ Reference sources used for the analysis:
 
 ## Approach
 
-- **Base:** `alpine:latest` (currently Alpine 3.24) for both stages.
+- **Base:** `alpine:latest` (currently Alpine 3.25) for both stages.
 - **Builder:** install `build-base`, CMake, Ninja, Python development headers,
   Qt 6 development packages, protobuf, boost, clipper, spdlog, range-v3,
   libnest2d, nlopt, pybind11 and SIP.
@@ -125,8 +127,8 @@ release tag:  <cura-tag>-<run-number>-<deps-hash>-alpine-<alpine-version>-<apkin
 build id:     <cura-tag>-<deps-hash>-alpine-<alpine-version>-<apkindex-hash>
 ```
 
-Example: tag `5.14.0-128-1a2b3c4-alpine-3.24.4-9f8e7d6` for build id
-`5.14.0-1a2b3c4-alpine-3.24.4-9f8e7d6`.
+Example: tag `5.14.1-128-1a2b3c4-alpine-3.25.1-9f8e7d6` for build id
+`5.14.1-1a2b3c4-alpine-3.25.1-9f8e7d6`.
 
 The run number is only part of the git tag. It keeps successive builds of the
 same Cura version in run order when release tags are sorted alphabetically,
@@ -160,7 +162,7 @@ are installed by the user with `apk`, not shipped in the tarball. See
   create a new build id; this is an accepted risk.
 - Python's site-packages directory is discovered at build time with
   `sysconfig.get_path("platlib")` (currently
-  `/usr/lib/python3.14/site-packages` on Alpine 3.24), so a Python minor
+  `/usr/lib/python3.14/site-packages` on Alpine 3.25), so a Python minor
   change does not require editing hardcoded `COPY` paths.
 - The same patches and flags should remain reusable in an APKBUILD so the
   Alpine package can eventually be fixed at the source.

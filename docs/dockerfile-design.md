@@ -1,7 +1,7 @@
 # Dockerfile design
 
 This document describes the implemented [`Dockerfile`](../Dockerfile) for Cura
-5.14.0 on Alpine Linux. The Dockerfile is the authority for exact commands; this
+5.14.1 on Alpine Linux. The Dockerfile is the authority for exact commands; this
 page records the structure, the build arguments and the reasons behind them.
 
 ## 1. Goals
@@ -61,10 +61,10 @@ argument per component is enough.
 
 | Argument | Default | Notes |
 | --- | --- | --- |
-| `CURA_REF` / `CURA_VERSION` | `5.14.0` | tag |
-| `URANIUM_REF` | `5.14.0` | tag |
-| `CURAENGINE_REF` / `CURAENGINE_VERSION` | `5.14.0` | tag; the version flag is separate because Conan normally injects it |
-| `FDM_MATERIALS_REF` | `5.14.0` | tag |
+| `CURA_REF` / `CURA_VERSION` | `5.14.1` | tag |
+| `URANIUM_REF` | `5.14.1` | tag |
+| `CURAENGINE_REF` / `CURAENGINE_VERSION` | `5.14.1` | tag; the version flag is separate because Conan normally injects it |
+| `FDM_MATERIALS_REF` | `5.14.1` | tag |
 | `LIBARCUS_REF` / `LIBARCUS_VERSION` | `339c85a1...` / `5.11.1` | no matching tag |
 | `PYARCUS_REF` | `72d052a2...` | no matching tag |
 | `PYNEST2D_REF` | `73235af5...` | no matching tag |
@@ -111,7 +111,7 @@ Notes:
 - `clipper-dev` installs `clipper.hpp` and `libpolyclipping` but no CMake config.
   CuraEngine's aports patch provides `FindClipper.cmake`; libUvula and pynest2d
   reuse it.
-- Alpine 3.24 does not package `libnest2d`, `zeus_expected`, `lexy`,
+- Alpine 3.25 does not package `libnest2d`, `zeus_expected`, `lexy`,
   `cura-formulae-engine`, `libSavitar`, `pySavitar`, `dulcificum` or `ctre`;
   they are built from source.
 
@@ -128,13 +128,13 @@ Notes:
 8. ctre v3.7.2                (header-only, needed by Dulcificum)
 9. Dulcificum + pyDulcificum 5.11.0-alpha.0
                               (main f81c0ea9, needs ctre + pybind11)
-10. CuraEngine 5.14.0         (needs libArcus + CuraFormulaeEngine + bundled Scripta)
+10. CuraEngine 5.14.1         (needs libArcus + CuraFormulaeEngine + bundled Scripta)
 11. libnest2d 5.11.0-alpha.0  (main 1c9dc3c0, headers only)
 12. pynest2d 5.11.0-alpha.0   (main 73235af5, needs clipper, libnest2d, boost, nlopt, sip)
 13. libUvula + pyUvula 1.1.0  (main d15219eb, needs spdlog, range-v3, clipper, pybind11)
-14. Uranium 5.14.0            (needs Python; runtime needs pyUvula/pyArcus/pySavitar/pyDulcificum)
-15. fdm-materials 5.14.0
-16. Cura 5.14.0               (needs Uranium resources at configure time)
+14. Uranium 5.14.1            (needs Python; runtime needs pyUvula/pyArcus/pySavitar/pyDulcificum)
+15. fdm-materials 5.14.1
+16. Cura 5.14.1               (needs Uranium resources at configure time)
 ```
 
 Cura is configured with `-DURANIUM_DIR=/usr/share/uranium`, so Uranium is
@@ -158,7 +158,7 @@ before Cura so Cura's install does not overwrite it.
 | libnest2d | headers copied to `/usr/include/libnest2d` |
 | pynest2d | aports patches plus `FindClipper.cmake`; shared library |
 | libUvula | `patches/libuvula/cmake.patch`; `-DUVULA_VERSION`/`-DPYUVULA_VERSION`; Python bindings on, JS/CLI off; C++20 and PIC. Linked statically into `pyUvula` (the only consumer; a shared library would add a file without reducing size or improving performance) |
-| Uranium | aports `cmake.patch`, `fix-logger-used-but-not-imported.patch`, `qt-try-ints-then-bytes.patch`, `cmake-helpers.patch`; `py314-ast.patch` for Python 3.14 `ast` compatibility; `-DPython_VERSION=<major.minor from python3>`; `MinSizeRel` |
+| Uranium | aports `cmake.patch`, `fix-logger-used-but-not-imported.patch`, `qt-try-ints-then-bytes.patch`, `cmake-helpers.patch`; `py314-ast.patch` for Python 3.14 `ast` compatibility, applied only when the source still uses `node.s`; `-DPython_VERSION=<major.minor from python3>`; `MinSizeRel` |
 | fdm-materials | `-DCMAKE_POLICY_VERSION_MINIMUM=3.5` (upstream CMake minimum is too old for CMake 4) |
 | Cura | aports `AppDesktopData.patch`, `CuraVersion.patch`, `cmake-helpers.patch`, `cmake.patch`; `-DCURA_VERSION`; `CuraVersion.patch` also fills the Conan metadata placeholders with empty dicts (no Conan graph here); `cura_app.py` renamed to `cura`; `SliceInfoPlugin` removed; translations moved to `/usr/share/locale` |
 
@@ -199,7 +199,7 @@ build at the ctre headers staged in `/usr/include`.
 `<sitelib>` is not hardcoded. The builder runs
 `python3 -c 'import sysconfig; print(sysconfig.get_path("platlib"))'`, copies the
 Python packages into `/staging/python`, and the runtime stage runs the same
-query and copies them into the detected directory. On Alpine 3.24 that is
+query and copies them into the detected directory. On Alpine 3.25 that is
 `/usr/lib/python3.14/site-packages`. A new Alpine minor with a different Python
 therefore needs no `COPY` path changes; the runtime import check verifies the
 ABI match.
@@ -248,9 +248,9 @@ CuraEngine help | grep -m1 'Cura_SteamEngine version'
 
 The build additionally evaluates a setting formula containing a string literal
 (`UM.Settings.SettingFunction`) and fails when the result is not `ab`. That
-guards the `py314-ast.patch` fix for the Python 3.14 `ast.Constant.s` removal,
-which otherwise makes every such formula return `None` and breaks the first-run
-wizard.
+guards both the `py314-ast.patch` fix for the Python 3.14 `ast.Constant.s`
+removal and the upstream fix in Uranium 5.14.1; either way, a formula that
+returns `None` breaks the first-run wizard and fails the build.
 
 It also runs:
 

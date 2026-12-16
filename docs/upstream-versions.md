@@ -8,33 +8,32 @@ from the Cura/Uranium/CuraEngine `conandata.yml` files on every run. See
 
 ## Base image
 
-`alpine:latest` currently resolves to **Alpine 3.24.3**, which is what the
-manually verified image uses. Alpine's `latest-stable` release feed reports
-**3.24.4** (`branch: v3.24`); the release workflow builds with
-`ALPINE_IMAGE=alpine:3.24.4` so the base matches the version in the release tag.
+Alpine's `latest-stable` release feed reports
+**3.25.1** (`branch: v3.25`); the release workflow builds with
+`ALPINE_IMAGE=alpine:3.25.1` so the base matches the version in the release tag.
 The Cura stack is built against the Python, Qt 6, compiler and libraries shipped
 by that Alpine branch.
 
 ## Latest UltiMaker release
 
-The latest Cura GitHub release at the time of writing is **5.14.0**.
+The latest Cura GitHub release at the time of writing is **5.14.1**.
 
-Cura 5.14.0's `conandata.yml` requires:
+Cura 5.14.1's `conandata.yml` requires:
 
 | Component | Version |
 | --- | --- |
-| Cura | 5.14.0 |
-| Uranium | 5.14.0 |
-| CuraEngine | 5.14.0 |
-| fdm-materials | 5.14.0 |
-| cura_binary_data | 5.14.0 |
-| cura_resources | 5.14.0 |
+| Cura | 5.14.1 |
+| Uranium | 5.14.1 |
+| CuraEngine | 5.14.1 |
+| fdm-materials | 5.14.1 |
+| cura_binary_data | 5.14.1 |
+| cura_resources | 5.14.1 |
 | pynest2d | 5.11.0-alpha.0 |
 | pysavitar | 5.12.0 |
 | dulcificum | 5.11.0-alpha.0 |
 | shapely | 2.1.2 |
 
-Uranium 5.14.0 requires:
+Uranium 5.14.1 requires:
 
 | Component | Version |
 | --- | --- |
@@ -42,7 +41,7 @@ Uranium 5.14.0 requires:
 | libUvula | 1.1.0 |
 | Qt | 6.10.0 (upstream build) |
 
-CuraEngine 5.14.0 requires:
+CuraEngine 5.14.1 requires:
 
 | Component | Version |
 | --- | --- |
@@ -56,22 +55,22 @@ CuraEngine 5.14.0 requires:
 ## libUvula
 
 libUvula has no tags or GitHub releases. Its `main` `conandata.yml` currently
-declares **1.1.0**, matching Uranium 5.14.0. The observed `main` HEAD is
+declares **1.1.0**, matching Uranium 5.14.1. The observed `main` HEAD is
 `d15219eb49b7eedb7c2a03ab627e1415c04f79f6` (2026-10-13). Pin this or a later
 1.1.0-era commit and verify `pyUvula.__version__ == "1.1.0"`.
 
 ## Source refs used by the image
 
-Cura 5.14.0, Uranium, CuraEngine and fdm-materials have public tags. libArcus,
+Cura 5.14.1, Uranium, CuraEngine and fdm-materials have public tags. libArcus,
 pyArcus, pynest2d and libUvula do not expose the required versions as tags, so
 they are pinned to commits whose `conandata.yml` declares the required version.
 
 | Component | Version | Ref | Commit |
 | --- | --- | --- | --- |
-| Cura | 5.14.0 | tag `5.14.0` | `16c219ec22c2ae4bb6beb3f6c464fb43c618373b` |
-| Uranium | 5.14.0 | tag `5.14.0` | `1da09067406231d057e5415a4f3638dcc43754ce` |
-| CuraEngine | 5.14.0 | tag `5.14.0` | `05c5d9b0286d14af7c8b9d4081b245c2e3ab1ef8` |
-| fdm-materials | 5.14.0 | tag `5.14.0` | `55830cd7dc340e8c03f9c1c2e5e824372e584f19` |
+| Cura | 5.14.1 | tag `5.14.1` | `961c1c244f9f67790bdb3fe9b72ec5328a5d7e42` |
+| Uranium | 5.14.1 | tag `5.14.1` | `e69d82f9f61c428f52f00550047773d5385ea60b` |
+| CuraEngine | 5.14.1 | tag `5.14.1` | `189a22b361aebdd9b9ff0925546e910814eb3ce4` |
+| fdm-materials | 5.14.1 | tag `5.14.1` | `6c540a2546d16b67ac8f38809e8a9d71c3a36015` |
 | libArcus | 5.11.1 | `main` | `339c85a1abc7554e6c19bd36bbbc4c2d6f9f40b6` |
 | pyArcus | 5.12.0 | `main` | `72d052a24b9ecaba8821182cd6e84c04d9b3f3fe` |
 | pynest2d | 5.11.0-alpha.0 | `main` | `73235af569bd36bb8c60e659f75057bd559426d8` |
@@ -94,7 +93,7 @@ in this table.
 
 ## Additional build dependencies
 
-CuraEngine 5.14.0 links `cura-formulae-engine`, which upstream distributes only
+CuraEngine 5.14.1 links `cura-formulae-engine`, which upstream distributes only
 through its private Conan channel. The source is public as
 [`Ultimaker/CuraFormulaeEngine`](https://github.com/Ultimaker/CuraFormulaeEngine),
 so the Dockerfile builds commit `c1257dd6` (declared version `1.2.1`) and
@@ -108,13 +107,13 @@ CuraFormulaeEngine needs two libraries that Alpine does not package:
 - [`foonathan/lexy`](https://github.com/foonathan/lexy) `v2025.05.0`
   (exported target `foonathan::lexy`).
 
-libnest2d is not packaged by Alpine 3.24 (`libnest2d`/`libnest2d-dev` are
+libnest2d is not packaged by Alpine 3.25 (`libnest2d`/`libnest2d-dev` are
 absent; the 0.4 recipe in aports is the old tamasmeszaros fork and does not
 match pynest2d 5.11's `libnest2d/backends/...` include layout). The Dockerfile
 uses `Ultimaker/libnest2d` `main`, which is header-only at this commit, and
 copies `include/libnest2d` into `/usr/include`.
 
-Alpine 3.24 also lacks `py3-numpy-stl` and `py3-trimesh`. Uranium requires
+Alpine 3.25 also lacks `py3-numpy-stl` and `py3-trimesh`. Uranium requires
 numpy-stl, and Cura's TrimeshReader plugin imports trimesh, so the builder
 installs both with pip (`--no-deps`) together with numpy-stl's own runtime
 requirements, `python-utils` and `typing-extensions`. The runtime stage copies
@@ -128,7 +127,7 @@ path". The Dockerfile therefore installs the `pybind11==3.0.1` pip wheel, which
 ships the CMake config and the headers in the same directory, and passes
 `-Dpybind11_DIR="$(python3 -m pybind11 --cmakedir)"` when configuring libUvula.
 
-Cura 5.14.0's `conandata.yml` lists `pysavitar/5.12.0` and
+Cura 5.14.1's `conandata.yml` lists `pysavitar/5.12.0` and
 `dulcificum/5.11.0-alpha.0`; the bundled 3MFWriter and MakerbotWriter plugins
 import them at startup. Neither component nor its C++ dependency has a usable
 5.12.0/5.11.0 tag, so the Dockerfile pins the `main` commits that declare those
@@ -140,7 +139,7 @@ versions:
 | pySavitar | `Ultimaker/pySavitar` | 5.12.0 | `74cbe2bd365c6f3397b385e879139b012059c487` |
 | dulcificum | `Ultimaker/synsepalum-dulcificum` | 5.11.0-alpha.0 | `f81c0ea950cdd2f24195620e7eb8fd057b6c194e` |
 
-Dulcificum needs `ctre/3.7.2`, which Alpine 3.24 does not package. The build
+Dulcificum needs `ctre/3.7.2`, which Alpine 3.25 does not package. The build
 uses tag `v3.7.2` of `hanickadot/compile-time-regular-expressions`; keep it in
 sync with the `ctre` requirement in Dulcificum's `conanfile.py`.
 
@@ -153,14 +152,14 @@ Dulcificum has no license file; its source archive is published in the release
 
 ## fdm-materials
 
-Cura 5.14.0 requires `fdm_materials/5.14.0`, which corresponds to source tag
-`5.14.0` on `Ultimaker/fdm_materials`. The GitHub "latest release" API reports
+Cura 5.14.1 requires `fdm_materials/5.14.1`, which corresponds to source tag
+`5.14.1` on `Ultimaker/fdm_materials`. The GitHub "latest release" API reports
 an older `v10.9.1-0`; the source tag is the authoritative reference.
 
 ## Pinning policy
 
 - The Dockerfile defaults pin Cura, Uranium, CuraEngine and fdm-materials to
-  their exact `5.14.0` tags, and libArcus, pyArcus, libSavitar, pySavitar,
+  their exact `5.14.1` tags, and libArcus, pyArcus, libSavitar, pySavitar,
   dulcificum, pynest2d, libnest2d, libUvula, CuraFormulaeEngine and Scripta to
   the exact commits that satisfy the Conan versions above.
 - ctre is pinned to `v3.7.2`, the version Dulcificum's `conanfile.py` requires.

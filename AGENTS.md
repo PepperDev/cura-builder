@@ -43,14 +43,14 @@ install layout. Link to it; do not vendor a checkout into this repository.
 ## Current target
 
 - Base image: `alpine:latest` for both stages.
-- Latest Cura GitHub release at the time of writing: **5.14.0**.
-- Resolve the other components from Cura 5.14.0's `conandata.yml`:
-  Uranium 5.14.0, CuraEngine 5.14.0, fdm-materials 5.14.0,
+- Latest Cura GitHub release at the time of writing: **5.14.1**.
+- Resolve the other components from Cura 5.14.1's `conandata.yml`:
+  Uranium 5.14.1, CuraEngine 5.14.1, fdm-materials 5.14.1,
   pynest2d 5.11.0-alpha.0, pysavitar 5.12.0, dulcificum 5.11.0-alpha.0.
-- Uranium 5.14.0 requires `pyarcus/5.12.0` and `uvula/1.1.0`.
+- Uranium 5.14.1 requires `pyarcus/5.12.0` and `uvula/1.1.0`.
 - pySavitar 5.12.0 requires `savitar/5.12.0`; dulcificum requires
-  `ctre/3.7.2`, which Alpine 3.24 does not package.
-- CuraEngine 5.14.0 requires `arcus/5.11.1`, Scripta `>=1.1.0` and
+  `ctre/3.7.2`, which Alpine 3.25 does not package.
+- CuraEngine 5.14.1 requires `arcus/5.11.1`, Scripta `>=1.1.0` and
   `cura-formulae-engine/1.2.1`, which pulls in `zeus_expected` and `lexy`.
 - Public GitHub tags for libArcus, pyArcus, pynest2d, libSavitar and pySavitar
   stop at 5.3.0. Their `main` branches declare exactly the Conan versions above,
@@ -72,10 +72,10 @@ refs.
 - Two name strings are computed per run:
   - **release tag** (git tag only):
     `<cura-tag>-<run-number>-<deps-hash>-alpine-<alpine-version>-<apkindex-hash>`,
-    for example `5.14.0-128-1a2b3c4-alpine-3.24.4-9f8e7d6`;
+    for example `5.14.1-128-1a2b3c4-alpine-3.25.1-9f8e7d6`;
   - **build id** (artifact names, image tags, `SOURCES-*.txt`, release title):
     `<cura-tag>-<deps-hash>-alpine-<alpine-version>-<apkindex-hash>`, for example
-    `5.14.0-1a2b3c4-alpine-3.24.4-9f8e7d6`.
+    `5.14.1-1a2b3c4-alpine-3.25.1-9f8e7d6`.
   Both hashes are the first seven hex characters of a SHA-256. The run number
   (`github.run_number`) exists so successive builds of the same Cura version
   sort in run order; the hashes are random and cannot.
@@ -127,7 +127,7 @@ build libUvula and its Python bindings and install them into the same Python
 environment as Uranium and Cura.
 
 libUvula has no git tags or GitHub releases. Its current `main` conandata
-declares **1.1.0**, which matches Uranium 5.14.0. Pin a commit on the 1.1.0 line
+declares **1.1.0**, which matches Uranium 5.14.1. Pin a commit on the 1.1.0 line
 and pass `-DUVULA_VERSION=1.1.0 -DPYUVULA_VERSION=1.1.0`; verify
 `pyUvula.__version__ == "1.1.0"`.
 
@@ -137,7 +137,7 @@ Required Alpine adaptations are in `docs/libuvula.md`: remove
 
 ## The Python 3.14 setting-formula bug
 
-Alpine 3.24 ships Python 3.14, which removed `ast.Str` and the
+Alpine 3.25 ships Python 3.14, which removed `ast.Str` and the
 `ast.Constant.s` alias. Uranium 5.14.0 `UM/Settings/SettingFunction.py` still
 reads `node.s`, so every setting formula containing a string literal raises
 `Exception in function ('Constant' object has no attribute 's')` and evaluates
@@ -145,8 +145,13 @@ to `None`. `support_extruder_nr` is one of them, and SolidView's
 `int(...getExtruderPositionValueWithDefault("support_extruder_nr"))` then
 crashes the first-run wizard with `TypeError: int() argument must be ... not
 'NoneType'`. `patches/uranium/py314-ast.patch` uses `node.value` and replaces
-the removed `ast.Str` check in `visit_Subscript`. Keep it applied while Uranium
-still uses `ast.Constant.s`.
+the removed `ast.Str` check in `visit_Subscript`.
+
+Uranium 5.14.1 upstream already rewrote that visitor to use
+`ast.Constant.value`; the patch would be rejected as already applied. The
+Dockerfile therefore applies `py314-ast.patch` only when `node.s.startswith`
+is still present. The build-time formula check below verifies the result for
+both versions; a future refactor that breaks formulas still fails the build.
 
 `pySavitar` and `pyDulcificum` are imported by Cura's bundled 3MFWriter and
 MakerbotWriter plugins; the build must produce both or the plugins fail to

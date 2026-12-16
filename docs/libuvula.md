@@ -8,7 +8,7 @@ image does not use Alpine's packaged Cura stack.
 
 ### 1.1 Uranium imports `pyUvula` at module load
 
-`Uranium/UM/Mesh/MeshData.py`, line 20 (Uranium 5.14.0 and earlier):
+`Uranium/UM/Mesh/MeshData.py`, line 20 (Uranium 5.14.1 and earlier):
 
 ```python
 import pyUvula as uvula
@@ -122,7 +122,7 @@ slow and fragile. The Dockerfile should use Alpine's system packages instead.
 
 ## 3. Version pinning problem
 
-`libUvula` has **no git tags and no GitHub releases**. Uranium 5.14.0's
+`libUvula` has **no git tags and no GitHub releases**. Uranium 5.14.1's
 `conandata.yml` requires `uvula/1.1.0`, and `main` currently reports `1.1.0`,
 but there is no tag to pin. The exact source commit is therefore not directly
 discoverable.
@@ -135,10 +135,10 @@ Known `conandata.yml` history on `main`:
 | 1.0.1 | 2026-02-11 | `b33686b` |
 | 1.1.0 | 2026-03-01 | `dfb8ec9` |
 
-Cura 5.14.0 uses the 1.1.0 line. The 1.0.1 entries in the table above are kept
+Cura 5.14.1 uses the 1.1.0 line. The 1.0.1 entries in the table above are kept
 as history. The current `main` commit (`d15219e`, October 2026) reports 1.1.0;
 use that tree unless a build log identifies the exact commit packaged for Cura
-5.14.0.
+5.14.1.
 
 **Recommendation:** pin the 1.1.0 tree and pass the version explicitly:
 
@@ -155,7 +155,7 @@ python3 -c 'import pyUvula; print(pyUvula.__version__)'
 ```
 
 Do not move to a newer `main` without checking compatibility against Uranium
-5.14.0 and Cura 5.14.0.
+5.14.1 and Cura 5.14.1.
 
 Open item: confirm the exact source commit from the Cura 5.14 AppImage's
 `pyUvula` binary, or from Ultimaker's build logs, before freezing the
@@ -260,7 +260,7 @@ filename and directory with:
 python3 -c 'import sysconfig; print(sysconfig.get_path("platlib"))'
 ```
 
-On Alpine 3.24 this is `/usr/lib/python3.14/site-packages` and the extension
+On Alpine 3.25 this is `/usr/lib/python3.14/site-packages` and the extension
 tag is `cpython-314-x86_64-linux-musl`.
 
 PyUvula statically links `libuvula.a`, so there is no `libuvula.so` runtime

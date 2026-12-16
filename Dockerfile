@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 #
-# UltiMaker Cura 5.14.0 on Alpine Linux.
+# UltiMaker Cura 5.14.1 on Alpine Linux.
 #
 # Stage 1 (`builder`) installs the toolchain and builds the whole Cura stack
 # from source, including pyUvula, which Alpine does not package. Stage 2
@@ -30,12 +30,12 @@ FROM ${ALPINE_IMAGE} AS builder
 
 # Upstream refs. Tags and commit SHAs are both accepted by GitHub's
 # /archive/<ref>.tar.gz endpoint.
-ARG CURA_REF=5.14.0
-ARG CURA_VERSION=5.14.0
-ARG URANIUM_REF=5.14.0
-ARG CURAENGINE_REF=5.14.0
-ARG CURAENGINE_VERSION=5.14.0
-ARG FDM_MATERIALS_REF=5.14.0
+ARG CURA_REF=5.14.1
+ARG CURA_VERSION=5.14.1
+ARG URANIUM_REF=5.14.1
+ARG CURAENGINE_REF=5.14.1
+ARG CURAENGINE_VERSION=5.14.1
+ARG FDM_MATERIALS_REF=5.14.1
 ARG LIBARCUS_REF=339c85a1abc7554e6c19bd36bbbc4c2d6f9f40b6
 ARG LIBARCUS_VERSION=5.11.1
 ARG PYARCUS_REF=72d052a24b9ecaba8821182cd6e84c04d9b3f3fe
@@ -276,7 +276,7 @@ RUN set -eux; \
     cmake --install build
 
 # ---------------------------------------------------------------------------
-# CuraEngine (default 5.14.0) and its bundled Scripta / geometry.hpp / wagyu
+# CuraEngine (default 5.14.1) and its bundled Scripta / geometry.hpp / wagyu
 #
 # Scripta has no 1.1.0 tag; `main` (default b96045c) declares 1.1.0-alpha.0 and
 # is the newest public source for the version CuraEngine 5.14 expects.
@@ -384,7 +384,7 @@ RUN set -eux; \
     cmake --install build
 
 # ---------------------------------------------------------------------------
-# Uranium (default 5.14.0)
+# Uranium (default 5.14.1)
 # ---------------------------------------------------------------------------
 RUN set -eux; \
     mkdir -p Uranium; \
@@ -394,10 +394,19 @@ RUN set -eux; \
     cd Uranium; \
     py_version=$(python3 -c 'import sys; print(f"{sys.version_info.major}.{sys.version_info.minor}")'); \
     for p in cmake.patch fix-logger-used-but-not-imported.patch \
-             cmake-helpers.patch py314-ast.patch \
+             cmake-helpers.patch \
              qt-try-ints-then-bytes.patch; do \
         patch -p1 < "/patches/uranium/$p"; \
     done; \
+    # Uranium 5.14.1 already uses ast.Constant.value and rejects the patch.
+    # Apply it only to sources that still use the Python 3.14-broken node.s.
+    # The setting-formula check below is the real guard: if neither the patch
+    # nor upstream fixes the code, the build fails.
+    if grep -q 'node\.s\.startswith' UM/Settings/SettingFunction.py; then \
+        patch -p1 < /patches/uranium/py314-ast.patch; \
+    else \
+        echo 'Uranium already has the Python 3.14 AST fix'; \
+    fi; \
     cmake -S . -B build -G Ninja \
       -DCMAKE_BUILD_TYPE=MinSizeRel \
       -DCMAKE_INSTALL_PREFIX=/usr \
@@ -411,7 +420,7 @@ RUN set -eux; \
     mv /usr/share/cmake-*/Modules/* /usr/share/uranium/cmake/ 2>/dev/null || true
 
 # ---------------------------------------------------------------------------
-# fdm-materials (default 5.14.0)
+# fdm-materials (default 5.14.1)
 # ---------------------------------------------------------------------------
 RUN set -eux; \
     mkdir -p fdm_materials; \
@@ -427,7 +436,7 @@ RUN set -eux; \
     cmake --install build
 
 # ---------------------------------------------------------------------------
-# Cura (default 5.14.0)
+# Cura (default 5.14.1)
 # ---------------------------------------------------------------------------
 RUN set -eux; \
     mkdir -p Cura; \
@@ -513,7 +522,7 @@ RUN python3 -c "import pyUvula; assert pyUvula.__version__ == '${LIBUVULA_VERSIO
 # ---------------------------------------------------------------------------
 FROM ${ALPINE_IMAGE}
 
-ARG CURA_VERSION=5.14.0
+ARG CURA_VERSION=5.14.1
 LABEL org.opencontainers.image.title="cura-alpine" \
       org.opencontainers.image.version="${CURA_VERSION}" \
       org.opencontainers.image.description="Unofficial UltiMaker Cura ${CURA_VERSION} build for Alpine Linux"

@@ -2,7 +2,7 @@
 
 > **This is a baseline, not the target version set.** The recipes below are
 > Cura 5.13.0 / libArcus 5.3.0. The Dockerfile targets the latest upstream Cura
-> 5.14.0 stack and must resolve component refs from Cura's `conandata.yml`.
+> 5.14.1 stack and must resolve component refs from Cura's `conandata.yml`.
 > Use this document for patches, flags and install layout, not for version
 > pins. See [`upstream-versions.md`](upstream-versions.md).
 
@@ -148,7 +148,9 @@ Docker build if the docs target is not run.
 - `qt-try-ints-then-bytes.patch`
 - `cmake-helpers.patch`
 - (not in aports) our `py314-ast.patch` for Python 3.14, where `ast.Str` and
-  `ast.Constant.s` were removed
+  `ast.Constant.s` were removed. Uranium 5.14.1 already contains the equivalent
+  fix, so the Dockerfile applies the patch only when the source still uses
+  `node.s`.
 
 ### Configure flags
 
@@ -485,7 +487,7 @@ DESTDIR="$pkgdir" cmake --install build
 1. **Version lockstep in the baseline.** The Cura APKBUILD warns that `cura`,
    `uranium` and `curaengine` must be updated together. `libarcus` and
    `py3-arcus` are also a pair. The target stack keeps the same lockstep rule,
-   but with 5.14.0 / 5.11.1 / 5.12.0 versions from the target conandata.
+   but with 5.14.1 / 5.11.1 / 5.12.0 versions from the target conandata.
 2. **armhf is not viable.** Cura says armhf is blocked by Uranium; Uranium says
    it is blocked by py3-qt6. Do not add armv7 to the build matrix.
 3. **Python version detection.** Cura computes `Python_VERSION` from the

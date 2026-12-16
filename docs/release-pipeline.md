@@ -35,8 +35,8 @@ build id:     <cura-tag>-<deps-hash>-alpine-<alpine-version>-<apkindex-hash>
 Example:
 
 ```text
-tag:       5.14.0-128-1a2b3c4-alpine-3.24.4-9f8e7d6
-build id:  5.14.0-1a2b3c4-alpine-3.24.4-9f8e7d6
+tag:       5.14.1-128-1a2b3c4-alpine-3.25.1-9f8e7d6
+build id:  5.14.1-1a2b3c4-alpine-3.25.1-9f8e7d6
 ```
 
 `<run-number>` is `github.run_number`. It exists only in the git tag. The two
@@ -81,7 +81,7 @@ The workflow fetches:
 https://dl-cdn.alpinelinux.org/alpine/latest-stable/releases/x86_64/latest-releases.yaml
 ```
 
-and reads the first `version:` and `branch:` fields (currently `3.24.4` and
+and reads the first `version:` and `branch:` fields (currently `3.25.1` and
 `v3.24`). The branch selects the package repositories:
 
 ```text
@@ -109,7 +109,7 @@ dependencies: several of those repositories have stale releases or no tags at
 all. Instead:
 
 1. Read the Cura `conandata.yml` at the Cura tag. It declares the required
-   versions (`uranium/5.14.0`, `curaengine/5.14.0`, `fdm_materials/5.14.0`,
+   versions (`uranium/5.14.1`, `curaengine/5.14.1`, `fdm_materials/5.14.1`,
    `pynest2d/5.11.0-alpha.0`, `pysavitar/5.12.0`, `dulcificum/5.11.0-alpha.0`,
    ...).
 2. For each dependency, use the exact version as a git tag if
@@ -125,7 +125,7 @@ Current consequences of that rule:
 
 | Component | Resolution |
 | --- | --- |
-| Cura, Uranium, CuraEngine, fdm_materials | release tag (`5.14.0`) |
+| Cura, Uranium, CuraEngine, fdm_materials | release tag (`5.14.1`) |
 | libArcus, pyArcus, pynest2d, libnest2d, libUvula, CuraFormulaeEngine | `main` commit (no matching tag) |
 | libSavitar, pySavitar | `main` commit (public tags stop at 5.3.0) |
 | dulcificum | `main` commit (no 5.11.0-alpha.0 tag) |
@@ -288,15 +288,19 @@ absolute `/usr/...` paths, so extraction requires root.
 
 ## Verification
 
-The `x86_64` artifact has been extracted into a clean `alpine:3.24.4` container
-with only the `apk` packages listed above. `pyUvula` reports 1.1.0, Cura reports
-5.14.0, `CuraEngine help` reports 5.14.0, and Cura stays alive in an offscreen
-Qt session without a Python traceback.
+The 5.14.0 `x86_64` artifact was previously extracted into a clean
+`alpine:3.24.4` container with only the `apk` packages listed above. `pyUvula`
+reported 1.1.0, Cura reported 5.14.0, `CuraEngine help` reported 5.14.0, and Cura
+stayed alive in an offscreen Qt session without a Python traceback.
 
-The `x86` artifact is built natively as a 32-bit binary on the amd64 kernel. The
-built image has been checked in place: `getconf LONG_BIT` reports 32, all Python
-modules import, `CuraEngine help` reports 5.14.0, and Cura starts offscreen. It
-has not been extracted into a separate clean container yet.
+The 5.14.0 `x86` image was also built natively as a 32-bit binary on the amd64
+kernel and checked in place: `getconf LONG_BIT` reported 32, all Python modules
+imported, `CuraEngine help` reported 5.14.0, and Cura started offscreen. It was
+not extracted into a separate clean container.
+
+The 5.14.1 / Alpine 3.25 update has not been fully rebuilt in this session; the
+blocking Uranium patch conflict is fixed and the CI smoke test will verify the
+new image.
 
 The `armv7` and `aarch64` artifacts are built under QEMU and get the same
 in-image smoke test, but they have not been extracted into a clean container on
@@ -343,7 +347,7 @@ and copies the staged packages there. The release export script queries the
 path in the runtime container too, so `<sitelib>` follows whatever Python
 Alpine installs.
 
-On Alpine 3.24 that path is `/usr/lib/python3.14/site-packages`. An Alpine minor
+On Alpine 3.25 that path is `/usr/lib/python3.14/site-packages`. An Alpine minor
 that changes Python still changes the C-extension ABI, but it no longer needs
 edits to `COPY` lines or the export allowlist; the runtime import check fails
 the build if the artifacts do not match.
