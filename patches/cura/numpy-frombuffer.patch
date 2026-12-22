@@ -1,0 +1,51 @@
+diff --git a/plugins/CuraEngineBackend/ProcessSlicedLayersJob.py b/plugins/CuraEngineBackend/ProcessSlicedLayersJob.py
+index 8a7d3f0..f3f0d2f 100644
+--- a/plugins/CuraEngineBackend/ProcessSlicedLayersJob.py
++++ b/plugins/CuraEngineBackend/ProcessSlicedLayersJob.py
+@@ -141,23 +141,23 @@ class ProcessSlicedLayersJob(Job):
+ 
+                 extruder = polygon.extruder
+ 
+-                line_types = numpy.fromstring(polygon.line_type, dtype = "u1")  # Convert bytearray to numpy array
++                line_types = numpy.frombuffer(polygon.line_type, dtype = "u1")  # Convert bytearray to numpy array
+ 
+                 line_types = line_types.reshape((-1,1))
+ 
+-                points = numpy.fromstring(polygon.points, dtype = "f4")  # Convert bytearray to numpy array
++                points = numpy.frombuffer(polygon.points, dtype = "f4")  # Convert bytearray to numpy array
+                 if polygon.point_type == 0: # Point2D
+                     points = points.reshape((-1,2))  # We get a linear list of pairs that make up the points, so make numpy interpret them correctly.
+                 else:  # Point3D
+                     points = points.reshape((-1,3))
+ 
+-                line_widths = numpy.fromstring(polygon.line_width, dtype = "f4")  # Convert bytearray to numpy array
++                line_widths = numpy.frombuffer(polygon.line_width, dtype = "f4")  # Convert bytearray to numpy array
+                 line_widths = line_widths.reshape((-1,1))  # We get a linear list of pairs that make up the points, so make numpy interpret them correctly.
+ 
+-                line_thicknesses = numpy.fromstring(polygon.line_thickness, dtype = "f4")  # Convert bytearray to numpy array
++                line_thicknesses = numpy.frombuffer(polygon.line_thickness, dtype = "f4")  # Convert bytearray to numpy array
+                 line_thicknesses = line_thicknesses.reshape((-1,1))  # We get a linear list of pairs that make up the points, so make numpy interpret them correctly.
+ 
+-                line_feedrates = numpy.fromstring(polygon.line_feedrate, dtype = "f4")  # Convert bytearray to numpy array
++                line_feedrates = numpy.frombuffer(polygon.line_feedrate, dtype = "f4")  # Convert bytearray to numpy array
+                 line_feedrates = line_feedrates.reshape((-1,1))  # We get a linear list of pairs that make up the points, so make numpy interpret them correctly.
+ 
+                 print_attributes = [PrintSegmentAttributes(attributes) for attributes in polygon.attributes]
+diff --git a/plugins/3MFReader/ThreeMFReader.py b/plugins/3MFReader/ThreeMFReader.py
+index 1111111..2222222 100644
+--- a/plugins/3MFReader/ThreeMFReader.py
++++ b/plugins/3MFReader/ThreeMFReader.py
+@@ -138,11 +138,11 @@ class ThreeMFReader(MeshReader):
+ 
+         mesh_data = savitar_node.getMeshData()
+ 
+-        vertices_data = numpy.fromstring(mesh_data.getFlatVerticesAsBytes(), dtype=numpy.float32)
++        vertices_data = numpy.frombuffer(mesh_data.getFlatVerticesAsBytes(), dtype=numpy.float32)
+         vertices = numpy.resize(vertices_data, (int(vertices_data.size / 3), 3))
+ 
+         texture_path = mesh_data.getTexturePath(scene)
+-        uv_data = numpy.fromstring(mesh_data.getUVCoordinatesPerVertexAsBytes(scene), dtype=numpy.float32)
++        uv_data = numpy.frombuffer(mesh_data.getUVCoordinatesPerVertexAsBytes(scene), dtype=numpy.float32)
+         uv_coordinates = numpy.resize(uv_data, (int(uv_data.size / 2), 2))
+ 
+         mesh_builder.setVertices(vertices)

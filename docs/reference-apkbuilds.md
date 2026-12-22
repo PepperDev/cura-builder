@@ -60,6 +60,7 @@ samurai cmake gettext gettext-dev
 - `CuraVersion.patch`
 - `cmake-helpers.patch`
 - `cmake.patch`
+- `numpy-frombuffer.patch` (local, not from aports)
 
 ### Configure flags
 
