@@ -158,7 +158,7 @@ before Cura so Cura's install does not overwrite it.
 | libnest2d | headers copied to `/usr/include/libnest2d` |
 | pynest2d | aports patches plus `FindClipper.cmake`; shared library |
 | libUvula | `patches/libuvula/cmake.patch`; `-DUVULA_VERSION`/`-DPYUVULA_VERSION`; Python bindings on, JS/CLI off; C++20 and PIC. Linked statically into `pyUvula` (the only consumer; a shared library would add a file without reducing size or improving performance) |
-| Uranium | aports `cmake.patch`, `fix-logger-used-but-not-imported.patch`, `qt-try-ints-then-bytes.patch`, `cmake-helpers.patch`; `py314-ast.patch` for Python 3.14 `ast` compatibility, applied only when the source still uses `node.s`; `-DPython_VERSION=<major.minor from python3>`; `MinSizeRel` |
+| Uranium | aports `cmake.patch`, `fix-logger-used-but-not-imported.patch`, `qt-try-ints-then-bytes.patch`, `cmake-helpers.patch`; `py314-ast.patch` for Python 3.14 `ast` compatibility, applied only when the source still uses `node.s`; local `numpy-tobytes.patch` replaces removed `ndarray.tostring()` in `UM/View/GL/OpenGL.py` (NumPy 2.x); `-DPython_VERSION=<major.minor from python3>`; `MinSizeRel` |
 | fdm-materials | `-DCMAKE_POLICY_VERSION_MINIMUM=3.5` (upstream CMake minimum is too old for CMake 4) |
 | Cura | aports `AppDesktopData.patch`, `CuraVersion.patch`, `cmake-helpers.patch`, `cmake.patch`; local `numpy-frombuffer.patch` replaces removed `numpy.fromstring` binary reads (NumPy 2.x); `-DCURA_VERSION`; `CuraVersion.patch` also fills the Conan metadata placeholders with empty dicts (no Conan graph here); `cura_app.py` renamed to `cura`; `SliceInfoPlugin` removed; translations moved to `/usr/share/locale` |
 

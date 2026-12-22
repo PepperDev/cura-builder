@@ -395,7 +395,8 @@ RUN set -eux; \
     py_version=$(python3 -c 'import sys; print(f"{sys.version_info.major}.{sys.version_info.minor}")'); \
     for p in cmake.patch fix-logger-used-but-not-imported.patch \
              cmake-helpers.patch \
-             qt-try-ints-then-bytes.patch; do \
+             qt-try-ints-then-bytes.patch \
+             numpy-tobytes.patch; do \
         patch -p1 < "/patches/uranium/$p"; \
     done; \
     # Uranium 5.14.1 already uses ast.Constant.value and rejects the patch.

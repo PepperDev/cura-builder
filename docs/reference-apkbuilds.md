@@ -152,6 +152,9 @@ Docker build if the docs target is not run.
   `ast.Constant.s` were removed. Uranium 5.14.1 already contains the equivalent
   fix, so the Dockerfile applies the patch only when the source still uses
   `node.s`.
+- (not in aports) our `numpy-tobytes.patch`, replacing `ndarray.tostring()`
+  with `tobytes()` in `UM/View/GL/OpenGL.py`; `tostring()` was removed in
+  NumPy 2.x and breaks preview rendering.
 
 ### Configure flags
 
