@@ -1,0 +1,60 @@
+--- a/resources/qml/ExpandableComponent.qml
++++ b/resources/qml/ExpandableComponent.qml
+@@ -1,7 +1,7 @@
+ // Copyright (c) 2018 Ultimaker B.V.
+ // Cura is released under the terms of the LGPLv3 or higher.
+ 
+-import QtQuick 2.7
++import QtQuick 2.15
+ import QtQuick.Controls 2.3
+ 
+ import UM 1.5 as UM
+@@ -114,6 +114,26 @@
+ 
+     implicitHeight: 100 * screenScaleFactor
+     implicitWidth: 400 * screenScaleFactor
++
++    // Qt 6 hit-testing skips children outside the parent's bounding rect.
++    // The popup content is intentionally placed below this header-sized root,
++    // so extend the hit area to include the visible popup. The typed signature
++    // is required for Qt 6 to accept the containmentMask object.
++    containmentMask: QtObject
++    {
++        function contains(point: point): bool
++        {
++            if (point.x >= 0 && point.x < base.width && point.y >= 0 && point.y < base.height)
++            {
++                return true
++            }
++            return contentContainer.visible
++                && point.x >= contentContainer.x
++                && point.x < contentContainer.x + contentContainer.width
++                && point.y >= contentContainer.y
++                && point.y < contentContainer.y + contentContainer.height
++        }
++    }
+ 
+     RoundedRectangle
+     {
+--- a/plugins/PrepareStage/PrepareMenu.qml
++++ b/plugins/PrepareStage/PrepareMenu.qml
+@@ -245,4 +245,19 @@
+             }
+         }
+     }
++
++    // Qt 6.12 effectivelyClipsEventHandlingChildren() (qtdeclarative 8115731)
++    // skips pointer delivery to this item's subtree when the point is outside its
++    // bounds and all event-handling children are within bounds (cached). The
++    // print setup popup is a descendant positioned below this 52px menu, so
++    // clicks inside the popup are skipped. This out-of-bounds MouseArea disables
++    // that optimization (same workaround as KDE Spectacle !524).
++    MouseArea
++    {
++        x: 0
++        y: parent.height + 1
++        width: 1
++        height: 1
++        acceptedButtons: Qt.ExtraButton24
++    }
+ }
