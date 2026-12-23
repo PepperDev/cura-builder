@@ -446,7 +446,7 @@ RUN set -eux; \
     tar -xzf Cura.tar.gz -C Cura --strip-components=1; \
     cd Cura; \
     py_version=$(python3 -c 'import sys; print(f"{sys.version_info.major}.{sys.version_info.minor}")'); \
-    for p in AppDesktopData.patch CuraVersion.patch cmake-helpers.patch cmake.patch numpy-frombuffer.patch; do \
+    for p in AppDesktopData.patch CuraVersion.patch cmake-helpers.patch cmake.patch numpy-frombuffer.patch qt6-expandable-popup-hitarea.patch; do \
         patch -p1 < "/patches/cura/$p"; \
     done; \
     cmake -S . -B build -G Ninja \

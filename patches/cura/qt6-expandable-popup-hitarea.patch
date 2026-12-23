@@ -1,0 +1,158 @@
+--- a/resources/qml/ExpandableComponent.qml
++++ b/resources/qml/ExpandableComponent.qml
+@@ -1,7 +1,7 @@
+ // Copyright (c) 2018 Ultimaker B.V.
+ // Cura is released under the terms of the LGPLv3 or higher.
+ 
+-import QtQuick 2.7
++import QtQuick 2.15
+ import QtQuick.Controls 2.3
+ 
+ import UM 1.5 as UM
+@@ -114,6 +114,38 @@
+ 
+     implicitHeight: 100 * screenScaleFactor
+     implicitWidth: 400 * screenScaleFactor
++
++    // Qt 6 hit-testing skips children outside the parent's bounding rect.
++    // The popup content is intentionally placed below this header-sized root,
++    // so extend the hit area to include the visible popup. Use a geometry mask
++    // (not a JS contains() override) because Qt 6 C++ calls the item's virtual
++    // contains(), which QML JS cannot override.
++    // NOTE (Alpine package): fixed oversized extent is intentional here.
++    // A reactive appWidth/appHeight binding was stale at startup and caused
++    // intermittent failures (worked only after maximize/restore). An upstream/
++    // production fix should be more robust and respond to real window/popup
++    // geometry changes (responsive to resize).
++    containmentMask: Item
++    {
++        x: -5000
++        y: 0
++        width: 10000
++        height: 10000
++    }
++
++    // Out-of-bounds canary disables Qt6 effectivelyClipsEventHandlingChildren()
++    // (qtdeclarative 8115731) so popup children outside this header-sized root
++    // still receive pointer events. Static position avoids binding-to-0 timing.
++    MouseArea
++    {
++        x: -1
++        y: -1
++        width: 1
++        height: 1
++        acceptedButtons: Qt.ExtraButton24
++        hoverEnabled: false
++        onPressed: function(mouse) { mouse.accepted = false }
++    }
+ 
+     RoundedRectangle
+     {
+--- a/plugins/PrepareStage/PrepareMenu.qml
++++ b/plugins/PrepareStage/PrepareMenu.qml
+@@ -32,10 +32,40 @@
+     {
+         anchors.fill: parent
+ 
++        // Qt 6.12 effectivelyClipsEventHandlingChildren() (qtdeclarative
++        // 8115731) marks this full-width container as effectively clipping
++        // because its direct event-handling descendants are within its bounds.
++        // The print setup popup renders below it, so pointer events in the
++        // popup (including the close X) are skipped on first open.
++        MouseArea
++        {
++            x: -1; y: -1; width: 1; height: 1
++            acceptedButtons: Qt.ExtraButton24
++            hoverEnabled: false
++            onPressed: function(mouse) { mouse.accepted = false }
++        }
++
+         RowLayout
+         {
+             id: itemRow
+ 
++            // Qt 6.12 effectivelyClipsEventHandlingChildren() (qtdeclarative
++            // 8115731) skips pointer delivery when the point is outside this
++            // RowLayout's bounds and all direct children are within bounds
++            // (cached). The print setup popup renders below this 52px row, so
++            // its clicks are skipped on first open. Static out-of-bounds
++            // canary disables the optimization (same class as KDE Spectacle !524).
++            // RowLayout repositions children, so force position back.
++            MouseArea
++            {
++                x: -1; y: -1; width: 1; height: 1
++                acceptedButtons: Qt.ExtraButton24
++                hoverEnabled: false
++                onPressed: function(mouse) { mouse.accepted = false }
++                onXChanged: if (x !== -1) x = -1
++                onYChanged: if (y !== -1) y = -1
++            }
++
+             anchors.left: parent.left
+             anchors.right: parent.right
+             anchors.leftMargin: UM.Theme.getSize("default_margin").width + (openFileButton.visible ? openFileButton.width : 0) + (openFileMenu.visible ? openFileMenu.width : 0)
+@@ -244,5 +274,22 @@
+                 color: openFileButton.hovered ? UM.Theme.getColor("action_button_hovered") : UM.Theme.getColor("action_button")
+             }
+         }
++    }
++
++    // Qt 6.12 effectivelyClipsEventHandlingChildren() (qtdeclarative 8115731)
++    // skips pointer delivery to this item's subtree when the point is outside its
++    // bounds and all event-handling children are within bounds (cached). The
++    // print setup popup is a descendant positioned below this 52px menu, so
++    // clicks inside the popup are skipped. This out-of-bounds MouseArea disables
++    // that optimization (same workaround as KDE Spectacle !524).
++    MouseArea
++    {
++        x: -1
++        y: -1
++        width: 1
++        height: 1
++        acceptedButtons: Qt.ExtraButton24
++        hoverEnabled: false
++        onPressed: function(mouse) { mouse.accepted = false }
+     }
+ }
+--- a/resources/qml/Cura.qml
++++ b/resources/qml/Cura.qml
+@@ -367,6 +367,39 @@
+                 height: UM.Theme.getSize("stage_menu").height
+                 source: UM.Controller.activeStage != null ? UM.Controller.activeStage.stageMenuComponent : ""
+ 
++                // Qt 6 hit-testing skips descendants outside an ancestor's bounding
++                // rect. PrintSetupSelector is reparented into this 52px menu and its
++                // popup opens below it, so extend the hit area to cover the popup.
++                // The mask is a plain Item; a JS contains() override does not work
++                // because Qt 6 calls C++ contains().
++                // NOTE (Alpine package): fixed oversized extent is intentional here.
++                // A reactive appWidth/appHeight binding was stale at startup and caused
++                // intermittent failures (worked only after maximize/restore). An upstream/
++                // production fix should be more robust and respond to real window/popup
++                // geometry changes (responsive to resize).
++                containmentMask: Item
++                {
++                    x: -5000
++                    y: 0
++                    width: 10000
++                    height: 10000
++                }
++
++                // Out-of-bounds canary disables Qt6 effectivelyClipsEventHandlingChildren()
++                // on this Loader. Without it, hits below the 52px menu are skipped even
++                // though containmentMask extends the area. Static position avoids
++                // binding-to-0 timing.
++                MouseArea
++                {
++                    x: -1
++                    y: -1
++                    width: 1
++                    height: 1
++                    acceptedButtons: Qt.ExtraButton24
++                    hoverEnabled: false
++                    onPressed: function(mouse) { mouse.accepted = false }
++                }
++
+                 //  HACK: This is to ensure that the parent never gets set to null, as this wreaks havoc on the focus.
+                 function onParentDestroyed()
+                 {

@@ -61,6 +61,7 @@ samurai cmake gettext gettext-dev
 - `cmake-helpers.patch`
 - `cmake.patch`
 - `numpy-frombuffer.patch` (local, not from aports)
+- `qt6-expandable-popup-hitarea.patch` (local, not from aports)
 
 ### Configure flags
 
